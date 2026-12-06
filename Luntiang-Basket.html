@@ -446,7 +446,7 @@
     <script>
         // ==========================================
         // 1. PRODUCT CATALOG DATA (8 Curated Items)
-        // ==========================================
+
         const PRODUCTS = [
             {
                 id: 1,
@@ -552,7 +552,7 @@
 
         // ==========================================
         // 2. APPLICATION STATE
-        // ==========================================
+
         let state = {
             selectedCategory: "All",
             searchQuery: "",
@@ -639,7 +639,7 @@
 
         // ==========================================
         // 3. FORMATTING & HELPERS
-        // ==========================================
+
         function formatPeso(amount) {
             return "₱" + amount.toLocaleString("en-PH", {
                 minimumFractionDigits: 2,
@@ -667,7 +667,7 @@
 
         // ==========================================
         // 4. RENDERING: CATEGORIES & PRODUCT GRID
-        // ==========================================
+
         function renderCategories() {
             const container = document.getElementById("categoryFilters");
             container.innerHTML = CATEGORIES.map(cat => {
@@ -787,7 +787,7 @@
 
         // ==========================================
         // 5. CART LOGIC & DRAWER RENDERING
-        // ==========================================
+        
         function addToCart(productId) {
             const product = PRODUCTS.find(p => p.id === productId);
             if (!product) return;
@@ -955,7 +955,7 @@
 
         // ==========================================
         // 6. FILTERS & SEARCH HANDLERS
-        // ==========================================
+
         function selectCategory(category) {
             state.selectedCategory = category;
             renderCategories();
@@ -985,7 +985,7 @@
 
         // ==========================================
         // 7. DRAWER & CHECKOUT MODAL INTERACTIONS
-        // ==========================================
+
         function toggleCart(open) {
             const drawer = document.getElementById("cartDrawer");
             const backdrop = document.getElementById("cartDrawerBackdrop");
@@ -1091,7 +1091,7 @@
 
         // ==========================================
         // 8. TOAST NOTIFICATIONS
-        // ==========================================
+
         function showToast(message, type = "success") {
             const container = document.getElementById("toastContainer");
             const toast = document.createElement("div");
@@ -1117,7 +1117,7 @@
 
         // ==========================================
         // 9. INITIALIZE APP
-        // ==========================================
+
         function updateUI() {
             renderProducts();
             renderCart();
