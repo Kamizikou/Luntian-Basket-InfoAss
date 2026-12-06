@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="preview-guard.js"></script>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <title>Log in — Luntiang Basket</title>
+    <style>
+      :root {
+        --g: #245832;
+        --bg: #fdfbf7;
+        --c: #fff;
+        --b: #e7e5e4;
+        --t: #1c1917;
+        --m: #78716c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111a14;
+          --c: #1a261e;
+          --b: #334139;
+          --t: #f0f5f1;
+          --m: #a5b4a9;
+          --g: #5fae78;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--t);
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--c);
+        border: 1px solid var(--b);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      }
+      .brand {
+        font-weight: 800;
+        color: var(--g);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+      h1 {
+        margin: 6px 0 4px;
+        font-size: 26px;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--m);
+        font-size: 13px;
+      }
+      .tabs {
+        display: flex;
+        background: var(--bg);
+        border: 1px solid var(--b);
+        border-radius: 12px;
+        padding: 4px;
+        margin: 18px 0;
+      }
+      .tabs button {
+        flex: 1;
+        border: 0;
+        background: none;
+        padding: 8px;
+        border-radius: 9px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--m);
+        cursor: pointer;
+      }
+      .tabs button.on {
+        background: #245832;
+        color: #fff;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 14px 0 4px;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="password"] {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--b);
+        border-radius: 12px;
+        background: var(--c);
+        color: var(--t);
+        font: inherit;
+      }
+      .chk {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: 12px;
+        color: var(--m);
+        margin-top: 14px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+      }
+      .chk input {
+        margin-top: 3px;
+        accent-color: #245832;
+      }
+      .btn {
+        width: 100%;
+        margin-top: 18px;
+        padding: 12px;
+        border: 0;
+        border-radius: 12px;
+        background: #245832;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn.o {
+        background: none;
+        color: var(--t);
+        border: 1px solid var(--b);
+      }
+      .err {
+        color: #b91c1c;
+        font-size: 13px;
+        margin-top: 10px;
+        min-height: 18px;
+      }
+      .demo {
+        margin-top: 22px;
+        border-top: 1px dashed var(--b);
+        padding-top: 16px;
+      }
+      .demo b {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .demo button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin-top: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--b);
+        border-radius: 12px;
+        background: var(--bg);
+        color: var(--t);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .demo button span {
+        display: block;
+        color: var(--m);
+        font-size: 12px;
+      }
+      .warn {
+        background: #fffbeb;
+        color: #78350f;
+        border: 1px solid #fcd34d;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 13px;
+        margin-top: 14px;
+      }
+      a {
+        color: var(--g);
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <a class="brand" href="shop.html">🌿 Luntiang Basket</a>
+
+      <!-- Already signed in -->
+      <div id="vSession" class="hidden">
+        <h1>You're signed in</h1>
+        <p class="m" id="sessWho"></p>
+        <button class="btn" onclick="go()">Continue</button>
+        <button class="btn o" onclick="signOut()">Log out</button>
+      </div>
+
+      <!-- Login / Sign up -->
+      <div id="vAuth">
+        <h1 id="title">Welcome back</h1>
+        <p class="m" id="sub">Log in to your account.</p>
+        <div class="tabs">
+          <button id="tLogin" class="on" onclick="mode('login')">Log in</button
+          ><button id="tSignup" onclick="mode('signup')">Sign up</button>
+        </div>
+        <form id="f" onsubmit="submitForm(event)" autocomplete="off">
+          <div id="nameRow" class="hidden">
+            <label for="name">Full name</label
+            ><input
+              id="name"
+              type="text"
+              maxlength="80"
+              placeholder="Maria Clara Santos"
+            />
+          </div>
+          <label for="email">Email</label
+          ><input
+            id="email"
+            type="email"
+            required
+            placeholder="you@example.com"
+          />
+          <label for="pw">Password</label
+          ><input
+            id="pw"
+            type="password"
+            required
+            minlength="12"
+            placeholder="At least 12 characters"
+          />
+          <label id="consentRow" class="chk hidden"
+            ><input id="consent" type="checkbox" /><span
+              >I have read the
+              <a href="privacy.html" target="_blank" rel="noopener"
+                >Privacy Notice</a
+              >
+              and consent to the processing of my personal data.</span
+            ></label
+          >
+          <div id="err" class="err" role="alert"></div>
+          <button id="go" class="btn" type="submit">Log in</button>
+        </form>
+        <div class="demo">
+          <b>Sample accounts (simulation)</b>
+          <button
+            type="button"
+            onclick="fill('user@luntiangbasket.test', 'UserDemo-2026!')"
+          >
+            👤 Customer<span>user@luntiangbasket.test · UserDemo-2026!</span>
+          </button>
+          <button
+            type="button"
+            onclick="fill('admin@luntiangbasket.test', 'AdminDemo-2026!')"
+          >
+            🛡️ Administrator<span
+              >admin@luntiangbasket.test · AdminDemo-2026!</span
+            >
+          </button>
+        </div>
+        <div class="warn">
+          Academic prototype. Data stays in your browser. Do not enter real
+          personal information.
+        </div>
+      </div>
+
+      <!-- Simulated second factor (admin) -->
+      <div id="vMfa" class="hidden">
+        <h1>Second factor</h1>
+        <p class="m">Administrator accounts require MFA.</p>
+        <div class="warn">Simulated authenticator code: <b id="code"></b></div>
+        <label for="otp">6-digit code</label
+        ><input
+          id="otp"
+          type="text"
+          inputmode="numeric"
+          maxlength="6"
+          autocomplete="off"
+        />
+        <div id="err2" class="err" role="alert"></div>
+        <button class="btn" onclick="verifyOtp()">Verify</button>
+        <button class="btn o" onclick="cancelMfa()">Cancel</button>
+      </div>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const rd = (k, d) => {
+          try {
+            const v = JSON.parse(localStorage.getItem(k));
+            return v ?? d;
+          } catch {
+            return d;
+          }
+        },
+        wr = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      const hex = (n) =>
+        Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
+      async function hash(pw, saltHex) {
+        const salt = Uint8Array.from(
+          saltHex.match(/.{2}/g).map((h) => parseInt(h, 16)),
+        );
+        const key = await crypto.subtle.importKey(
+          "raw",
+          new TextEncoder().encode(pw),
+          "PBKDF2",
+          false,
+          ["deriveBits"],
+        );
+        const bits = await crypto.subtle.deriveBits(
+          { name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" },
+          key,
+          256,
+        );
+        return Array.from(new Uint8Array(bits), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
+      }
+      function ev(type, actor, level = "info", detail = "") {
+        const a = rd("lb_audit", []);
+        a.push({
+          t: Date.now(),
+          type,
+          actor: actor || "anonymous",
+          level,
+          src: "login",
+          detail,
+        });
+        wr("lb_audit", a.slice(-500));
+      }
+
+      // ---- Sample accounts + sample orders (seeded once) ----
+      const SEEDS = [
+        {
+          email: "user@luntiangbasket.test",
+          name: "Maria Clara Santos",
+          role: "user",
+          pw: "UserDemo-2026!",
+        },
+        {
+          email: "admin@luntiangbasket.test",
+          name: "Store Administrator",
+          role: "admin",
+          pw: "AdminDemo-2026!",
+        },
+      ];
+      async function seed() {
+        const u = rd("lb_demo_users", {});
+        let ch = false;
+        for (const s of SEEDS) {
+          if (!u[s.email] || !u[s.email].seed || u[s.email].role !== s.role) {
+            const salt = hex(16);
+            u[s.email] = {
+              name: s.name,
+              role: s.role,
+              salt,
+              passwordHash: await hash(s.pw, salt),
+              seed: true,
+            };
+            ch = true;
+          }
+        }
+        if (ch) wr("lb_demo_users", u);
+        if (!localStorage.getItem("lb_seeded")) {
+          const o = rd("lb_demo_orders", []),
+            who = {
+              email: SEEDS[0].email,
+              name: SEEDS[0].name,
+              address:
+                "Unit 4B, 123 Mabini St, Brgy. San Antonio, Las Piñas City",
+              phone: "09171234567",
+            };
+          o.push({
+            id: "LB-A1B2C3D4",
+            ...who,
+            paymentMethod: "Cash on Delivery",
+            total: 760,
+            deliveryFee: 0,
+            status: "Delivered",
+            date: "12/1/2026, 10:15:00 AM",
+            items: [
+              { name: "Raw Wildflower Forest Honey", price: 340, quantity: 1 },
+              {
+                name: "Ifugao Tinawon Heirloom Red Rice",
+                price: 210,
+                quantity: 2,
+              },
+            ],
+          });
+          o.push({
+            id: "LB-E5F6A7B8",
+            ...who,
+            paymentMethod: "Cash on Delivery",
+            total: 440,
+            deliveryFee: 65,
+            status: "Pending",
+            date: "12/5/2026, 3:40:00 PM",
+            items: [
+              {
+                name: "Benguet Organic Heirloom Tomatoes",
+                price: 120,
+                quantity: 2,
+              },
+              {
+                name: "Natural Loofah & Coconut Coir Sponges",
+                price: 135,
+                quantity: 1,
+              },
+            ],
+          });
+          wr("lb_demo_orders", o);
+          localStorage.setItem("lb_seeded", "1");
+        }
+      }
+      const seeded = seed();
+
+      // ---- UI ----
+      let m = "login",
+        pending = null,
+        otp = null;
+      function show(id) {
+        ["vSession", "vAuth", "vMfa"].forEach((v) =>
+          $("#" + v).classList.toggle("hidden", v !== id),
+        );
+      }
+      function mode(x) {
+        m = x;
+        const s = x === "signup";
+        $("#tLogin").classList.toggle("on", !s);
+        $("#tSignup").classList.toggle("on", s);
+        $("#nameRow").classList.toggle("hidden", !s);
+        $("#consentRow").classList.toggle("hidden", !s);
+        $("#title").textContent = s ? "Create your account" : "Welcome back";
+        $("#sub").textContent = s
+          ? "Join Luntiang Basket to order local goods."
+          : "Log in to your account.";
+        $("#go").textContent = s ? "Create account" : "Log in";
+        $("#err").textContent = "";
+        $("#pw").autocomplete = s ? "new-password" : "current-password";
+      }
+      function fill(e, p) {
+        mode("login");
+        $("#email").value = e;
+        $("#pw").value = p;
+      }
+      const sess = () => {
+        try {
+          return JSON.parse(sessionStorage.getItem("lb_demo_user"));
+        } catch {
+          return null;
+        }
+      };
+      function go() {
+        const s = sess();
+        location.href = s && s.role === "admin" ? "admin.html" : "shop.html";
+      }
+      function signOut() {
+        const s = sess();
+        ev("logout", s?.email);
+        sessionStorage.removeItem("lb_demo_user");
+        show("vAuth");
+      }
+      const fails = () => rd("lb_demo_fails", {});
+      async function submitForm(e) {
+        e.preventDefault();
+        const err = $("#err");
+        err.textContent = "";
+        const email = $("#email").value.trim().toLowerCase(),
+          pw = $("#pw").value;
+        try {
+          await seeded;
+          const f = fails(),
+            lock = (f[email] || {}).until || 0;
+          if (lock > Date.now())
+            throw new Error(
+              `Too many attempts. Try again in ${Math.ceil((lock - Date.now()) / 1000)} seconds.`,
+            );
+          const users = rd("lb_demo_users", {});
+          if (m === "signup") {
+            if (!$("#consent").checked)
+              throw new Error("Please accept the Privacy Notice to continue.");
+            if (pw.length < 12)
+              throw new Error("Use a password of at least 12 characters.");
+            if (!$("#name").value.trim())
+              throw new Error("Please enter your full name.");
+            if (users[email])
+              throw new Error(
+                "An account with this email already exists in this browser.",
+              );
+            const salt = hex(16);
+            users[email] = {
+              name: $("#name").value.trim().slice(0, 80),
+              role: "user",
+              salt,
+              passwordHash: await hash(pw, salt),
+            };
+            wr("lb_demo_users", users);
+            ev("signup", email);
+          } else {
+            const u = users[email],
+              ok = u && u.salt && (await hash(pw, u.salt)) === u.passwordHash;
+            if (!ok) {
+              const x = f[email] || { n: 0, until: 0 };
+              x.n++;
+              if (x.n >= 5) {
+                x.until = Date.now() + 60000;
+                x.n = 0;
+                ev("account_locked", email, "warn", "5 failed logins");
+              }
+              f[email] = x;
+              wr("lb_demo_fails", f);
+              ev("login_failed", email, "warn");
+              throw new Error("Email or password is incorrect.");
+            }
+            delete f[email];
+            wr("lb_demo_fails", f);
+          }
+          const u = users[email];
+          pending = { email, name: u.name, role: u.role || "user" };
+          if (pending.role === "admin") {
+            otp = String(Math.floor(100000 + Math.random() * 900000));
+            $("#code").textContent = otp;
+            $("#otp").value = "";
+            $("#err2").textContent = "";
+            show("vMfa");
+            return;
+          }
+          finish();
+        } catch (x) {
+          err.textContent = x.message;
+        }
+      }
+      function verifyOtp() {
+        if ($("#otp").value.trim() !== otp) {
+          ev("mfa_failed", pending?.email, "warn");
+          $("#err2").textContent = "Wrong code.";
+          return;
+        }
+        finish();
+      }
+      function cancelMfa() {
+        pending = null;
+        show("vAuth");
+      }
+      function finish() {
+        sessionStorage.setItem("lb_demo_user", JSON.stringify(pending));
+        ev("login_ok", pending.email, "info", pending.role);
+        $("#pw").value = "";
+        go();
+      }
+
+      const s0 = sess();
+      if (s0) {
+        $("#sessWho").textContent = `${s0.name} (${s0.email}) · ${s0.role}`;
+        show("vSession");
+      }
+    </script>
+  </body>
+</html>
