@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Administrator Sign In — Luntiang Basket</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <a class="brand" href="/admin-login.html">🌿 Luntiang Basket Administration</a>
+    <section id="auth">
+      <h1>Administrator sign in</h1>
+      <p class="m">Sign in with an administrator account.</p>
+      <form id="f" onsubmit="submitForm(event)" autocomplete="on">
+        <label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="username" placeholder="admin@example.com">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" required autocomplete="current-password" placeholder="Enter your password">
+        <div id="err" class="err" role="alert"></div>
+        <button id="go" class="btn" type="submit">Continue</button>
+      </form>
+      <p class="warn">Administrator sign-ins require an email verification code. Retrieve it on a separate device for out-of-band verification.</p>
+    </section>
+    <section id="vMfa" class="hidden">
+      <h1>Check your email</h1>
+      <p class="m" id="otpMessage">OTP sent to your email. Please check your Inbox.</p>
+      <div class="warn">For out-of-band verification, check your email on a separate device, not this login device.</div>
+      <label for="otp">6-digit code</label>
+      <input id="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <div id="err2" class="err" role="alert"></div>
+      <button class="btn" type="button" onclick="verifyOtp()">Verify &amp; open admin</button>
+      <button class="btn o" type="button" onclick="cancelMfa()">Cancel</button>
+    </section>
+  </main>
+  <script>
+    const $ = s => document.querySelector(s);
+    let challenge = null;
+    async function api(url, data) {
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(data) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Request failed.");
+      return result;
+    }
+    async function submitForm(event) {
+      event.preventDefault();
+      $("#err").textContent = "";
+      $("#go").disabled = true;
+      try {
+        const result = await api("/api/admin/login", { email: $("#email").value.trim(), password: $("#pw").value });
+        challenge = result.challenge;
+        $("#otpMessage").textContent = result.message;
+        $("#otp").value = "";
+        $("#err2").textContent = "";
+        $("#auth").classList.add("hidden");
+        $("#vMfa").classList.remove("hidden");
+      } catch (error) { $("#err").textContent = error.message; }
+      finally { $("#go").disabled = false; }
+    }
+    async function verifyOtp() {
+      try {
+        const result = await api("/api/verify-otp", { challenge, code: $("#otp").value });
+        if (result.user.role !== "admin") throw new Error("This account is not an administrator.");
+        sessionStorage.setItem("lb_demo_user", JSON.stringify(result.user));
+        location.replace("/admin");
+      } catch (error) { $("#err2").textContent = error.message; }
+    }
+    function cancelMfa() {
+      challenge = null;
+      $("#vMfa").classList.add("hidden");
+      $("#auth").classList.remove("hidden");
+    }
+    async function resume() {
+      try {
+        const response = await fetch("/api/session", { credentials: "same-origin" });
+        const { user } = await response.json();
+        if (user?.role === "admin") location.replace("/admin");
+        else if (user) location.replace("/shop.html");
+      } catch {}
+    }
+    resume();
+  </script>
+</body>
+</html>
