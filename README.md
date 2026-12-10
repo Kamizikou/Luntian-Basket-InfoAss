@@ -1,4 +1,4 @@
-```markdown
+
 # Security Modernization and Incident Readiness Blueprint for Luntiang Basket Philippines, Inc.
 
 > **Course:** Information Assurance and Security 2 (`NTC_PC13`) — Case 4  
@@ -54,7 +54,7 @@ All offensive simulations, telemetry tests, and disaster recovery drills were ex
 ---
 
 ## Running the Storefront Reference Prototype
-
+```markdown
 1. Clone the repository:
 ```bash
 git clone [https://github.com/](https://github.com/)<your-org>/luntiang-basket-security-blueprint.git
