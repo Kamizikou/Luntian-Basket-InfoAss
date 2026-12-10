@@ -1,37 +1,48 @@
-# Luntiang Basket v4
+# Project Changes
 
-## Flow
-index.html (Get Started) -> login.html (log in / sign up) -> shop.html (customer) or admin.html (administrator)
-Shop and admin pages redirect to login.html when there is no session. A customer who opens admin.html is bounced
-and the attempt is logged as access_denied. Admin accounts can't be created via sign up.
+This file summarizes the changes made to the Luntiang Basket project during this work.
 
-## Run it
-Windows/VS Code: right-click index.html -> Open with Live Server (or the "Go Live" button), or run `py -m http.server 8000`
-and open http://localhost:8000/index.html. Use one origin (localhost or 127.0.0.1) for all pages so they share data.
+## Account signup and login
 
-## Sample accounts
-| Role | Email | Password |
-|---|---|---|
-| Customer | user@luntiangbasket.test | UserDemo-2026! |
-| Administrator | admin@luntiangbasket.test | AdminDemo-2026! (then the 6-digit simulated MFA code shown on screen) |
-Two sample orders are created for the customer on first load; both use Cash on Delivery.
-New sign-ups are always customers.
+- Added a phone-number field to customer signup, alongside full name, email, and password.
+- Added server-side validation for email format, phone number, required name, and minimum password length.
+- Removed the sample/simulation customer and administrator credentials from the customer login page.
+- Customer accounts are now stored in a server-side SQLite database instead of relying on browser local storage for authentication.
+- Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes; plaintext account passwords are not stored in the database.
+- Added an email OTP step after password verification. A code is sent to the email address associated with the account that is signing in.
+- OTPs are generated and verified on the server, expire after five minutes, allow a limited number of attempts, and are not displayed in the browser or printed to the server terminal.
+- The OTP screen tells users to retrieve the code on a separate device, following the selected out-of-band authentication approach.
+- Incorrect codes display “Wrong code, please try again.”
 
-## Admin POV
-The administrator account opens the Web/DB Administrator view. The "View as (simulation)" dropdown switches to
-Support, Warehouse, Finance, HR, or SOC views to demonstrate Table 3.1 least privilege. Locked tabs show 403 and log access_denied.
-Audit/SIEM, incidents (72-hour NPC clock), inventory, and backup/restore drill are as in v3.
+## Separate administrator portal
 
-## Security fixes from v3 remain
-PBKDF2 salted hashes, lockout after 5 failures, XSS-safe toasts, validated cart, consent checkboxes, Privacy Notice,
-CSP and pinned CDNs. Known limits: client-side only, plaintext PII in localStorage, no SRI hashes.
-Reset all demo data: DevTools -> Application -> Local Storage -> Clear.
+- Added [admin-login.html](./admin-login.html), a separate administrator sign-in page branded **Luntiang Basket Administration**.
+- The administrator sign-in page has no signup option and requires email OTP verification.
+- Visiting `/admin` opens the administrator sign-in page when the visitor is not signed in as an administrator.
+- Server-side checks protect both `/admin` and `/admin.html`; a customer account cannot gain administrator access by changing browser storage or using the admin sign-in endpoint.
+- The customer login endpoint rejects administrator accounts and directs them to the administrator sign-in page.
+- The initial administrator account is configured through the local environment file and seeded into SQLite the first time the server starts. Secret values are intentionally not recorded in this changelog.
+- Added an **Accounts / Roles** area in the admin portal to view stored accounts and set each account type to **User** or **Admin**. These changes are saved server-side.
+- Admin role changes take effect in server-side access checks, including for existing sessions.
 
-## Manuscript corrections (apply in your .docx source)
-1. 4.1: "Seven risks scored Critical" -> "Eight" (R-01 to R-08).
-2. Residual 5 is Medium under your 3.4 rubric. Change R-01 and R-08 residual to "5 (Med)" and the sentence to "Low (4) or Medium (5 to 6)", or change the rubric.
-3. Storefront RPO is 15 min in Table 4.3 but 3.10 ships logs hourly. Reconcile.
-4. Asset IDs differ between R-10 and Table 4.3 (AST-12, AST-06, AST-10). Reconcile with Appendix B.
-5. Add PAM, SOC, NAS, WAL, FIDO2, SOAR, ZTNA, CDE to the acronym list.
-6. 3.7: "annual quarterly-segmented SETA calendar" -> "annual SETA calendar segmented by quarter".
-7. Describe the website as a prototype and list the known limits so the manuscript matches what was built.
+## Email and server setup
+
+- Added [server.py](./server.py), a Python standard-library HTTP server providing account, OTP, session, and administrator-role endpoints, and serving the project pages.
+- Gmail SMTP is used as the OTP sender. `LB_GMAIL_ADDRESS` identifies the sender account; `LB_GMAIL_APP_PASSWORD` supplies that account’s Google-generated App Password. OTPs go to the signing-in user’s registered address.
+- Added [.env.example](./.env.example) as a configuration template and [.gitignore](./.gitignore) entries for `.env`, the SQLite database, and Python cache files.
+- Added [AUTH_SETUP.md](./AUTH_SETUP.md) with local startup, Gmail App Password, administrator access, and out-of-band authentication instructions.
+- The server binds to localhost by default. Network deployment requires an HTTPS front end/reverse proxy; the development HTTP server should not be exposed directly to the internet.
+
+## Storefront, privacy, and presentation
+
+- Updated the storefront account flow to use the server-backed signup/login path rather than creating browser-only authentication accounts.
+- Storefront logout now also invalidates the server-side login session.
+- Removed visible Admin links from the storefront navigation; administrators can use the `/admin` path.
+- Updated [privacy.html](./privacy.html) to describe server-side account storage and browser-stored storefront demo data more accurately.
+- Updated [style.css](./style.css) so the customer signup full-name input uses the same styling as the other text fields, and added telephone-input styling.
+
+## Configuration and behavior notes
+
+- Email OTP delivery will fail with a setup/delivery message until the sender address and valid Gmail App Password are configured locally.
+- The separate-device instruction is a security policy for users. Email OTP by itself cannot prove which physical device opened the mailbox.
+- Account/session authentication is server-backed; storefront order and demo data continue to use the project’s browser-side storage behavior.

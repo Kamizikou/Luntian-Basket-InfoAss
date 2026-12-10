@@ -292,7 +292,7 @@
         },
         webdb: {
           label: "Web / DB Administrator",
-          tabs: ["orders", "inventory", "backup"],
+          tabs: ["orders", "inventory", "backup", "accounts"],
           view: "full",
           set: STATUSES,
         },
@@ -316,6 +316,7 @@
         incident: "Incidents",
         backup: "Backup & DR",
         hr: "HR & Payroll",
+        accounts: "Accounts / Roles",
       };
       let me = null,
         tab = null,
@@ -352,7 +353,7 @@
       function logout() {
         ev("logout", actor());
         sessionStorage.removeItem("lb_demo_user");
-        location.href = "login.html";
+        fetch("/api/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", credentials: "same-origin" }).finally(() => location.href = "/admin-login.html");
       }
       // ---- shell ----
       function shell() {
@@ -375,7 +376,7 @@
           .join(
             "",
           )}</div>${denied ? `<div class="deny"><b>403 Forbidden</b> — ${esc(denied)}</div>` : ""}<div id="pane"></div>`;
-        ({ orders, inventory, audit, incident, backup, hr })[tab]();
+        ({ orders, inventory, audit, incident, backup, hr, accounts })[tab]();
       }
       function swRole(r) {
         me = r;
@@ -393,6 +394,27 @@
         denied = "";
         tab = k;
         shell();
+      }
+      // Account roles are managed by the authenticated server, not local storage.
+      async function accounts() {
+        const pane = $("#pane");
+        pane.innerHTML = `<div class="card"><h2>Account roles</h2><p class="note">Admin accounts can access this portal and must pass email OTP at every sign-in. User accounts can sign in only to the storefront.</p><div id="accountsList" class="note">Loading accounts…</div></div>`;
+        try {
+          const response = await fetch("/api/admin/users", { credentials: "same-origin" });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Could not load accounts.");
+          document.getElementById("accountsList").innerHTML = `<div class="tw"><table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Stored account type</th></tr>${data.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.phone || "—")}</td><td><select data-account-email="${esc(u.email)}" aria-label="Account type for ${esc(u.email)}"><option value="user" ${u.role === "user" ? "selected" : ""}>User</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option></select></td></tr>`).join("")}</table></div>`;
+          document.querySelectorAll("#accountsList select[data-account-email]").forEach(select => select.addEventListener("change", () => changeAccountRole(select.dataset.accountEmail, select.value)));
+        } catch (error) { document.getElementById("accountsList").textContent = error.message; }
+      }
+      async function changeAccountRole(email, role) {
+        try {
+          const response = await fetch("/api/admin/role", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ email, role }) });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Role could not be changed.");
+          ev("account_role_changed", actor(), "info", `${email}: ${role}`);
+          accounts();
+        } catch (error) { alert(error.message); accounts(); }
       }
       // ---- orders ----
       function orders() {
